@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리의 가계부</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--text:#252631;--muted:#777b89;--line:#e5e7ed;--accent:#697386;--soft:#eef0f4;--danger:#c44b5b;--shadow:0 8px 28px #20243a0c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;transition:.2s}
+body[data-theme="purple"]{--bg:#f6f1fb;--panel:#fff;--text:#30263b;--muted:#83778e;--line:#e9def2;--accent:#8b68ad;--soft:#f0e7f8;--shadow:0 8px 28px #50336a12}
+body[data-theme="sky"]{--bg:#eff7fc;--panel:#fff;--text:#243542;--muted:#718694;--line:#dcebf3;--accent:#559fc6;--soft:#e2f1f9;--shadow:0 8px 28px #285a7512}
+body[data-theme="mono"]{--bg:#f2f2f2;--panel:#fff;--text:#222;--muted:#777;--line:#ddd;--accent:#444;--soft:#e9e9e9}
+body[data-theme="white"]{--bg:#fff;--panel:#fff;--text:#252631;--muted:#777b89;--line:#e5e7ed;--accent:#697386;--soft:#f5f6f8;--shadow:0 8px 28px #20243a0c}
+header{max-width:1100px;margin:auto;padding:28px 22px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1{font-size:clamp(24px,4vw,34px);margin:0;letter-spacing:-1.2px}header p{margin:6px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:auto;padding:14px 22px 60px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 18px}
+button,select,input,textarea{font:inherit}button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;padding:10px 14px;cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button.active{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}.danger-btn{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}.danger-btn:hover{background:color-mix(in srgb,var(--danger) 8%,var(--panel))}
+.theme-picks{margin-left:auto;display:flex;gap:6px;align-items:center}.theme-picks button{padding:8px 10px;font-size:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tabs button{font-weight:650}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:var(--shadow);min-width:0}
+.panel h2{font-size:17px;margin:0 0 15px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat{background:var(--soft);border-radius:14px;padding:14px}.stat small{display:block;color:var(--muted);margin-bottom:6px}.stat strong{font-size:clamp(16px,2.5vw,22px);letter-spacing:-.5px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted);font-weight:650}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--bg);color:var(--text);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent)}textarea{resize:vertical;min-height:74px}
+.actions{display:flex;gap:8px;justify-content:flex-end;grid-column:1/-1}
+.entries{display:flex;flex-direction:column;gap:9px}.entry{border:1px solid var(--line);border-radius:13px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:8px}.entry-title{font-weight:700}.entry-meta{font-size:12px;color:var(--muted);margin-top:4px}.entry-memo{font-size:13px;margin-top:7px;white-space:pre-wrap;color:var(--muted)}.amount{font-weight:800;white-space:nowrap}.income{color:#27936b}.expense{color:var(--danger)}.entry-tools{grid-column:1/-1;display:flex;justify-content:flex-end;gap:6px}.entry-tools button{font-size:12px;padding:5px 9px}
+.empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:14px}.muted{color:var(--muted)}.person-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.person-head h2{margin:0}.person-head input{max-width:190px}.overview-person{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}.overview-person h3{margin:0 0 10px;font-size:15px}.overview-numbers{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}.overview-numbers b{display:block;font-size:17px;margin-top:3px}
+.note-list{display:flex;flex-direction:column;gap:8px}.note{border:1px solid var(--line);border-radius:12px;padding:12px;white-space:pre-wrap}.note small{display:block;color:var(--muted);margin-bottom:6px}
+footer{max-width:1100px;margin:auto;padding:0 22px 28px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.theme-picks{margin-left:0;width:100%}.stats{gap:7px}.stat{padding:11px 9px}header{align-items:flex-start;flex-direction:column}.person-head{align-items:flex-start;flex-direction:column}.person-head input{max-width:none}}
+</style>
+</head>
+<body data-theme="mono">
+<header><div><h1 id="siteTitle">우리의 가계부</h1><p>각자의 기록부터 한눈에 보는 전체 정리까지</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="shareBtn" class="primary">초대 링크 복사</button><button id="renameSite">사이트 이름 변경</button><button id="exportBtn">내보내기</button><button id="importBtn">백업 가져오기</button><input id="importInput" type="file" accept="application/json" hidden></div></header>
+<main>
+ <div class="toolbar">
+  <button class="active" data-view="person">개인별 가계부</button><button data-view="all">전체 모아보기</button><button data-view="notes">메모 모아보기</button>
+  <div class="theme-picks"><span class="muted" style="font-size:12px">테마</span><button data-theme="mono">무채색</button><button data-theme="white">흰색</button><button data-theme="purple">보라</button><button data-theme="sky">하늘</button></div>
+ </div>
+ <div class="toolbar" style="margin-top:0"><label for="yearSelect">조회 기간</label><select id="yearSelect" aria-label="연도 선택"></select><select id="monthSelect" aria-label="월 선택"></select><button id="thisMonthBtn">이번 달</button><span id="periodLabel" class="muted" style="font-size:12px"></span></div>
+ <div id="cloudStatus" class="muted" style="font-size:12px;margin:-8px 0 12px">이 기기에 자동 저장됩니다.</div><div id="app"></div>
+</main>
+<footer>초대 링크를 가진 사람은 누구나 로그인 없이 보고 수정할 수 있어요. 링크는 함께 쓰는 사람에게만 보내고, 가끔 ‘내보내기’로 백업해 주세요.</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// ▼▼▼ 여기에 Firebase Realtime Database 주소만 붙여넣으세요 ▼▼▼
+const DATABASE_URL='https://dwadaw1-fb5f0-default-rtdb.asia-southeast1.firebasedatabase.app';
+// 예: 'https://내프로젝트-default-rtdb.asia-southeast1.firebasedatabase.app'
+// ▲▲▲
+</script>
+<script>
+const KEY='our-household-book-v1';
+let data;try{data=JSON.parse(localStorage.getItem(KEY))||{people:[{id:'p1',name:'첫 번째 사람',entries:[]},{id:'p2',name:'두 번째 사람',entries:[]}],notes:[]}}catch(e){data={siteName:'우리의 가계부',people:[{id:'p1',name:'첫 번째 사람',theme:'mono',entries:[]},{id:'p2',name:'두 번째 사람',theme:'purple',entries:[]}],notes:[]}}
+data.siteName=data.siteName||'우리의 가계부';data.people.forEach((p,i)=>{p.theme=p.theme==='dark'?'white':(p.theme||(['mono','purple','sky'][i%3]))});
+let view='person',selected=data.people[0]?.id||'p1',editing=null;
+const now=new Date();let selectedYear=now.getFullYear(),selectedMonth=now.getMonth()+1;
+function inPeriod(e){return String(e.date||'').startsWith(selectedYear+'-'+String(selectedMonth).padStart(2,'0'))}
+function periodEntries(entries){return entries.filter(inPeriod)}
+function setupPeriod(){const ys=document.getElementById('yearSelect'),ms=document.getElementById('monthSelect');let years=new Set([selectedYear]);data.people.forEach(p=>(p.entries||[]).forEach(e=>{if(e.date)years.add(Number(e.date.slice(0,4)))}));ys.innerHTML=[...years].sort((a,b)=>b-a).map(y=>'<option value=\"'+y+'\">'+y+'년</option>').join('');ys.value=selectedYear;ms.innerHTML=Array.from({length:12},(_,i)=>'<option value=\"'+(i+1)+'\">'+(i+1)+'월</option>').join('');ms.value=selectedMonth;document.getElementById('periodLabel').textContent=selectedYear+'년 '+selectedMonth+'월 기록';ys.onchange=()=>{selectedYear=+ys.value;render()};ms.onchange=()=>{selectedMonth=+ms.value;render()};document.getElementById('thisMonthBtn').onclick=()=>{selectedYear=now.getFullYear();selectedMonth=now.getMonth()+1;render()}}
+
+const app=document.getElementById('app');const won=n=>new Intl.NumberFormat('ko-KR').format(Number(n)||0)+'원';const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){
+ if(!DATABASE_URL){localStorage.setItem(KEY,JSON.stringify(data));setCloudStatus('아직 온라인 연결 전이라 이 기기에만 저장했어요.',true);return}
+ if(!ready)return;
+ const next=flatten(data),changes={};
+ for(const k in next)if(JSON.stringify(next[k])!==JSON.stringify(synced[k]))changes[k]=next[k];
+ for(const k in synced)if(!(k in next))changes[k]=null;
+ if(!Object.keys(changes).length)return;
+ synced=next;setCloudStatus(online?'저장 중…':'연결이 끊겼어요. 창을 닫지 말고 잠시 기다려 주세요.',!online);
+ saving=true;
+ ref.update(changes,err=>setCloudStatus(err?'저장하지 못했어요. 데이터베이스 규칙을 확인해 주세요.':'모두에게 저장했어요.',!!err));
+ saving=false;
+}
+function setCloudStatus(msg,bad=false){const el=document.getElementById('cloudStatus');if(el){el.textContent=msg;el.style.color=bad?'var(--danger)':'var(--muted)'}}
+function sums(entries){let income=0,expense=0;entries.forEach(e=>{if(e.type==='income')income+=+e.amount;else expense+=+e.amount});return{income,expense,balance:income-expense}}
+function setView(v){view=v;if(v!=='person')document.body.dataset.theme='mono';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render()}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{document.body.dataset.theme=b.dataset.theme;localStorage.setItem('our-household-theme',b.dataset.theme)});
+document.body.dataset.theme=localStorage.getItem('our-household-theme')||'mono';
+function render(){
+ setupPeriod();if(view==='person')renderPerson();else if(view==='all')renderAll();else renderNotes();
+}
+function renderPerson(){
+ if(!data.people.length){app.innerHTML='<div class="panel empty">아직 등록된 사람이 없어요.</div>';return}
+ if(!data.people.some(p=>p.id===selected))selected=data.people[0].id;
+ const p=data.people.find(x=>x.id===selected),visible=periodEntries(p.entries),s=sums(visible);document.body.dataset.theme=p.theme||'mono';
+ app.innerHTML=`<div class="tabs">${data.people.map(x=>`<button class="${x.id===selected?'active':''}" data-person="${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button id="addPerson">＋ 사람 추가</button><button id="deletePerson" class="danger-btn">사람 삭제</button></div>
+ <div class="person-head"><h2>${esc(p.name)}의 가계부</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rename" value="${esc(p.name)}" aria-label="이름 변경" placeholder="이름 변경"><div class="theme-picks"><span class="muted" style="font-size:12px">내 테마</span><button data-person-theme="mono">무채색</button><button data-person-theme="white">흰색</button><button data-person-theme="purple">보라</button><button data-person-theme="sky">하늘</button></div></div></div>
+ <div class="stats"><div class="stat"><small>수입</small><strong class="income">${won(s.income)}</strong></div><div class="stat"><small>지출</small><strong class="expense">${won(s.expense)}</strong></div><div class="stat"><small>남은 금액</small><strong>${won(s.balance)}</strong></div></div>
+ <div class="grid"><section class="panel"><h2>${editing?'기록 수정':'새로운 내역 추가'}</h2><form id="entryForm">
+ <div class="field"><label>구분</label><select name="type"><option value="expense">지출</option><option value="income">수입</option></select></div>
+ <div class="field"><label>날짜</label><input name="date" type="date" value="${today()}" required></div>
+ <div class="field"><label>항목</label><input name="title" placeholder="예: 식비, 교통비, 용돈" required></div>
+ <div class="field"><label>금액 (원)</label><input name="amount" type="number" min="0" step="1" placeholder="금액 입력" required></div>
+ <div class="field full"><label>메모</label><textarea name="memo" placeholder="필요한 내용을 자유롭게 적어주세요."></textarea></div>
+ <div class="actions"><button type="reset" id="resetForm">초기화</button><button class="primary" type="submit">${editing?'수정 저장':'내역 추가'}</button></div></form></section>
+ <section class="panel"><h2>내역</h2><div class="entries">${visible.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=>entryHTML(e,p.id)).join('')||'<div class="empty">아직 기록이 없어요.<br>첫 내역을 추가해 보세요!</div>'}</div></section></div>`;
+ document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>{selected=b.dataset.person;editing=null;render()});
+ document.getElementById('addPerson').onclick=()=>{let n='새 사람 '+(data.people.length+1);let id='p'+Date.now();data.people.push({id,name:n,theme:'mono',entries:[]});selected=id;editing=null;save();render()};
+ document.getElementById('deletePerson').onclick=()=>{if(data.people.length<=1){alert('최소 한 명은 남아 있어야 해요.');return}if(!confirm(`'${p.name}'을(를) 삭제할까요?\n이 사람의 수입·지출 기록도 함께 삭제됩니다. 이 작업은 되돌릴 수 없어요.`))return;data.people=data.people.filter(x=>x.id!==p.id);selected=data.people[0].id;editing=null;save();render()};
+ document.getElementById('rename').onchange=e=>{p.name=e.target.value.trim()||p.name;save();render()};
+ document.querySelectorAll('[data-person-theme]').forEach(b=>b.onclick=()=>{p.theme=b.dataset.personTheme;save();render()});
+ const form=document.getElementById('entryForm');
+ if(editing){let e=p.entries.find(x=>x.id===editing);if(e){form.type.value=e.type;form.date.value=e.date;form.title.value=e.title;form.amount.value=e.amount;form.memo.value=e.memo||''}}
+ form.onsubmit=e=>{e.preventDefault();let f=new FormData(form),obj={id:editing||'e'+Date.now(),type:f.get('type'),date:f.get('date'),title:f.get('title').trim(),amount:+f.get('amount'),memo:f.get('memo').trim()};if(editing){let i=p.entries.findIndex(x=>x.id===editing);p.entries[i]=obj;editing=null}else p.entries.push(obj);save();render()};
+ document.getElementById('resetForm').onclick=()=>{editing=null;setTimeout(render,0)};
+ bindEntryButtons();
+}
+function entryHTML(e,pid){return `<article class="entry"><div><div class="entry-title">${esc(e.title)}</div><div class="entry-meta">${esc(e.date)} · ${e.type==='income'?'수입':'지출'}</div>${e.memo?`<div class="entry-memo">${esc(e.memo)}</div>`:''}</div><div class="amount ${e.type}">${e.type==='income'?'+':'−'}${won(e.amount)}</div><div class="entry-tools"><button data-edit="${esc(e.id)}" data-pid="${esc(pid)}">수정</button><button data-delete="${esc(e.id)}" data-pid="${esc(pid)}">삭제</button></div></article>`}
+function bindEntryButtons(){document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{selected=b.dataset.pid;editing=b.dataset.edit;render()});document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('이 내역을 삭제할까요?')){let p=data.people.find(x=>x.id===b.dataset.pid);p.entries=p.entries.filter(e=>e.id!==b.dataset.delete);save();render()}})}
+function renderAll(){
+ let all=data.people.flatMap(p=>periodEntries(p.entries).map(e=>({...e,person:p.name}))).sort((a,b)=>b.date.localeCompare(a.date)),s=sums(all);
+ app.innerHTML=`<div class="stats"><div class="stat"><small>전체 수입</small><strong class="income">${won(s.income)}</strong></div><div class="stat"><small>전체 지출</small><strong class="expense">${won(s.expense)}</strong></div><div class="stat"><small>전체 잔액</small><strong>${won(s.balance)}</strong></div></div>
+ <div class="panel" style="margin-bottom:16px"><div class="person-head"><h2>지출 원형 그래프</h2><select id="chartPerson" style="max-width:200px"><option value="all">전체 합계</option>${data.people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div><div id="pieArea" style="display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:22px;align-items:center"></div><p class="muted" style="font-size:12px;margin:12px 0 0">지출 항목 이름을 기준으로 합산합니다. 항목명이 같으면 하나로 묶입니다.</p></div>
+ <div class="grid"><section class="panel"><h2>사람별 요약</h2>${data.people.map(p=>{let x=sums(periodEntries(p.entries));return `<div class="overview-person"><h3>${esc(p.name)}</h3><div class="overview-numbers"><span>수입<b class="income">${won(x.income)}</b></span><span>지출<b class="expense">${won(x.expense)}</b></span><span>잔액<b>${won(x.balance)}</b></span></div></div>`}).join('')||'<div class="empty">등록된 사람이 없습니다.</div>'}</section>
+ <section class="panel"><h2>전체 내역</h2><div class="entries">${all.map(e=>`<article class="entry"><div><div class="entry-title">${esc(e.title)} <span class="muted" style="font-size:12px;font-weight:500">· ${esc(e.person)}</span></div><div class="entry-meta">${esc(e.date)} · ${e.type==='income'?'수입':'지출'}</div>${e.memo?`<div class="entry-memo">${esc(e.memo)}</div>`:''}</div><div class="amount ${e.type}">${e.type==='income'?'+':'−'}${won(e.amount)}</div></article>`).join('')||'<div class="empty">아직 기록이 없어요.</div>'}</div></section></div>`;
+ const chartPerson=document.getElementById('chartPerson');chartPerson.onchange=drawPie;drawPie();
+ function drawPie(){
+  let chosen=chartPerson.value,items=data.people.filter(p=>chosen==='all'||p.id===chosen).flatMap(p=>periodEntries(p.entries).filter(e=>e.type==='expense'));
+  let totals={};items.forEach(e=>{let k=e.title||'기타';totals[k]=(totals[k]||0)+Number(e.amount||0)});
+  let pairs=Object.entries(totals).sort((a,b)=>b[1]-a[1]),sum=pairs.reduce((a,x)=>a+x[1],0),colors=['#8b68ad','#559fc6','#d58caa','#75a98d','#d6a65c','#7e8798','#bd7777','#8a9e68'];
+  let angle=0,stops=pairs.map((x,i)=>{let start=angle;angle+=sum?x[1]/sum*360:0;return `${colors[i%colors.length]} ${start}deg ${angle}deg`});
+  let area=document.getElementById('pieArea');
+  area.innerHTML=sum?`<div style="width:min(100%,210px);aspect-ratio:1;border-radius:50%;background:conic-gradient(${stops.join(',')});margin:auto"></div><div style="display:grid;gap:8px">${pairs.map((x,i)=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${colors[i%colors.length]};margin-right:7px"></i>${esc(x[0])}</span><b>${won(x[1])} · ${Math.round(x[1]/sum*100)}%</b></div>`).join('')}<b style="border-top:1px solid var(--line);padding-top:8px">총 지출 ${won(sum)}</b></div>`:'<div class="empty" style="grid-column:1/-1">그래프로 표시할 지출 내역이 아직 없습니다.</div>';
+ }
+}
+function renderNotes(){app.innerHTML=`<div class="grid"><section class="panel"><h2>메모 작성</h2><form id="noteForm"><div class="field full"><label>메모 제목</label><input name="title" placeholder="예: 이번 달 목표"></div><div class="field full"><label>내용</label><textarea name="body" placeholder="기억할 내용이나 계획을 적어주세요." required></textarea></div><div class="field"><label>작성자</label><select name="person"><option value="공용">공용 메모</option>${data.people.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select></div><div class="actions"><button class="primary">메모 저장</button></div></form></section><section class="panel"><h2>저장된 메모</h2><div class="note-list">${data.notes.filter(n=>inPeriod(n)).slice().reverse().map(n=>`<div class="note"><small>${esc(n.person)} · ${esc(n.date)}</small><b>${esc(n.title||'메모')}</b><div style="margin-top:6px">${esc(n.body)}</div><div class="entry-tools"><button data-note-del="${esc(n.id)}">삭제</button></div></div>`).join('')||'<div class="empty">저장된 메모가 없습니다.</div>'}</div></section></div>`;
+ document.getElementById('noteForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);data.notes.push({id:'n'+Date.now(),title:f.get('title'),body:f.get('body'),person:f.get('person'),date:today()});save();renderNotes()};
+ document.querySelectorAll('[data-note-del]').forEach(b=>b.onclick=()=>{data.notes=data.notes.filter(n=>n.id!==b.dataset.noteDel);save();renderNotes()});
+}
+document.getElementById('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='우리의_가계부_백업.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importInput').click();document.getElementById('importInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const incoming=JSON.parse(await file.text());if(!Array.isArray(incoming.people)||!Array.isArray(incoming.notes))throw new Error('백업 파일 형식이 올바르지 않아요.');if(confirm('현재 공동 가계부를 이 백업 내용으로 교체할까요?')){data=incoming;data.siteName=data.siteName||'우리의 가계부';data.people.forEach((p,i)=>{p.entries=p.entries||[];p.theme=p.theme==='dark'?'white':(p.theme||['mono','purple','sky'][i%3])});selected=data.people[0]?.id||null;editing=null;save();render();showTitle();alert('백업을 불러왔어요.')}}catch(err){alert('백업을 불러오지 못했어요: '+err.message)}finally{e.target.value=''}};
+// ── 실시간 공동 저장 ──
+let ref=null,ready=false,online=false,saving=false,synced={},composing=false,waiting=null;
+function today(){const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+const safeId=id=>String(id).replace(/[.#$\[\]\/]/g,'_');
+const byId=(a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true});
+// 항목 하나하나를 따로 저장해서, 동시에 입력해도 서로 덮어쓰지 않아요.
+function flatten(d){
+ const o={siteName:d.siteName};
+ d.people.forEach(p=>{p.id=safeId(p.id);o['people/'+p.id+'/name']=p.name;o['people/'+p.id+'/theme']=p.theme;
+  (p.entries||[]).forEach(e=>{e.id=safeId(e.id);o['people/'+p.id+'/entries/'+e.id]={...e}})});
+ (d.notes||[]).forEach(n=>{n.id=safeId(n.id);o['notes/'+n.id]={...n}});
+ return o;
+}
+function unflatten(v){return{siteName:v.siteName||'우리의 가계부',
+ people:Object.entries(v.people||{}).filter(([,p])=>p.name).map(([id,p])=>({id,name:p.name,theme:p.theme||'mono',entries:Object.values(p.entries||{}).sort(byId)})).sort(byId),
+ notes:Object.values(v.notes||{}).sort(byId)}}
+function showTitle(){document.getElementById('siteTitle').textContent=data.siteName;document.title=data.siteName}
+// 다른 사람이 저장해도 내가 입력하던 내용과 커서는 유지
+function refresh(){
+ const kept=[...app.querySelectorAll('input,select,textarea')].filter(el=>el.dataset.dirty).map(el=>[el.id,el.name,el.value]);
+ const a=document.activeElement,focus=app.contains(a)?[a.id,a.name,a.selectionStart,a.selectionEnd]:null;
+ const find=(id,name)=>id?document.getElementById(id):app.querySelector('[name="'+name+'"]');
+ if(editing&&!data.people.some(p=>p.entries.some(e=>e.id===editing))){editing=null;kept.length=0;alert('수정 중이던 내역을 다른 사람이 삭제했어요.')}
+ const y=scrollY;render();showTitle();
+ kept.forEach(([id,name,value])=>{const el=find(id,name);if(el){el.value=value;el.dataset.dirty=1;if(id==='chartPerson')el.onchange()}});
+ if(focus){const el=find(focus[0],focus[1]);if(el){el.focus();try{el.setSelectionRange(focus[2],focus[3])}catch(e){}}}
+ scrollTo(0,y);
+}
+function apply(v){
+ if(composing){waiting=v;return}
+ data=unflatten(v);synced=flatten(data);refresh();
+}
+app.addEventListener('input',e=>e.target.dataset.dirty=1);
+app.addEventListener('change',e=>e.target.dataset.dirty=1);
+app.addEventListener('reset',e=>e.target.querySelectorAll('[data-dirty]').forEach(el=>delete el.dataset.dirty));
+// 한글 조합 중에는 화면을 새로 그리지 않아요.
+app.addEventListener('compositionstart',()=>composing=true);
+app.addEventListener('compositionend',()=>{composing=false;setTimeout(()=>{if(waiting&&!composing){const v=waiting;waiting=null;apply(v)}},300)});
+
+function roomId(){
+ let r=new URLSearchParams(location.hash.slice(1)).get('room')||localStorage.getItem('household-room');
+ if(!r||r.length<20)r=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
+ localStorage.setItem('household-room',r);history.replaceState(null,'','#room='+r);return r;
+}
+function connect(){
+ if(!DATABASE_URL){showTitle();render();setCloudStatus('아직 온라인 연결 전이에요. 지금은 이 기기에만 저장됩니다.',true);return}
+ const lock=on=>{app.parentElement.inert=on;document.querySelector('header').inert=on};
+ lock(true);setCloudStatus('공동 가계부를 불러오는 중…');
+ try{
+  firebase.initializeApp({databaseURL:DATABASE_URL});
+  const db=firebase.database();ref=db.ref('rooms/'+roomId());
+  db.ref('.info/connected').on('value',s=>{online=s.val();if(ready)setCloudStatus(online?'실시간으로 함께 쓰는 중이에요.':'연결이 끊겼어요. 다시 연결하는 중…',!online)});
+  const fail=()=>setCloudStatus('불러오지 못했어요. 데이터베이스 주소와 규칙을 확인해 주세요.',true);
+  // 새 가계부라면 이 기기의 기존 기록으로 시작
+  const first={};for(const [k,val] of Object.entries(flatten(data))){const path=k.split('/');let o=first;path.slice(0,-1).forEach(x=>o=o[x]=o[x]||{});o[path.at(-1)]=val}
+  ref.transaction(cur=>cur===null?first:undefined,err=>{
+   if(err)return fail();
+   ref.on('value',s=>{if(saving||!s.val())return;const start=!ready;ready=true;apply(s.val());if(start){lock(false);setCloudStatus('실시간으로 함께 쓰는 중이에요.')}},fail);
+  },false);
+ }catch(e){setCloudStatus('연결 설정에 문제가 있어요: '+e.message,true)}
+}
+document.getElementById('renameSite').onclick=()=>{const n=prompt('새 사이트 이름',data.siteName);if(n&&n.trim()){data.siteName=n.trim();save();showTitle()}};
+document.getElementById('shareBtn').onclick=async()=>{
+ if(!DATABASE_URL){alert('먼저 온라인 저장 연결 설정을 해주세요.');return}
+ try{await navigator.clipboard.writeText(location.href);alert('초대 링크를 복사했어요.')}catch(e){prompt('아래 링크를 복사해 주세요.',location.href)}
+};
+window.addEventListener('hashchange',()=>location.reload());
+connect();
+</script></body></html>
